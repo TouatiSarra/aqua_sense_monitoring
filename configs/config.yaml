@@ -17,3 +17,16 @@ split:
 preprocessing:
   max_fill_minutes: 2
   window_size: 30
+
+model:
+  hidden_units: [128, 64]   # encoder; the decoder mirrors it
+  latent_dim: 16
+  noise_std: 0.1            # in standard deviations of the scaled data
+
+training:
+  learning_rate: 0.001
+  batch_size: 256
+  epochs: 50
+  patience: 5
+  seed: 42
+  model_path: models/autoencoder.keras
