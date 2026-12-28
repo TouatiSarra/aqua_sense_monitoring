@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environment and editor
+.venv/
+.env
+.vscode/
+.ipynb_checkpoints/
+
+# Data and model artifacts (leading slash = repository root only,
+# so src/aquasense/data and src/aquasense/models stay tracked)
+/data/raw/*
+/data/processed/*
+/models/*
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+!/models/.gitkeep
+
+# MLflow local tracking
+/mlruns/
+/mlartifacts/
+/mlflow.db

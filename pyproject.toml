@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aquasense"
+version = "0.1.0"
+description = "Deep Learning-based drinking water quality monitoring (academic POC)"
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "tensorflow>=2.22",
+    "mlflow",
+    "streamlit",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+notebook = ["ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
