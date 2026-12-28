@@ -1,0 +1,19 @@
+data:
+  raw_path: data/raw/1_gecco2018_water_quality.csv
+  processed_path: data/processed/windows.npz
+  preprocessing_path: models/preprocessing.pkl
+  time_column: Time
+  label_column: EVENT
+  timezone: Europe/Berlin
+
+# Tp is left out of the baseline: it trends upwards over the whole period.
+sensors: [Cl, pH, Redox, Leit, Trueb, Cl_2, Fm, Fm_2]
+
+# Local dates at which each part starts (chronological split).
+split:
+  validation_start: "2016-09-10"
+  test_start: "2016-09-21"
+
+preprocessing:
+  max_fill_minutes: 2
+  window_size: 30
