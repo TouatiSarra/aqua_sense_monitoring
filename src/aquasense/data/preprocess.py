@@ -61,8 +61,8 @@ def make_windows(part, sensors, scaler, size):
     }
 
 
-def main():
-    config = load_config()
+def prepare(config):
+    """Return the windows of every part and the scaler, without saving anything."""
     sensors = config["sensors"]
     size = config["preprocessing"]["window_size"]
     max_fill = config["preprocessing"]["max_fill_minutes"]
@@ -70,12 +70,20 @@ def main():
     parts = split_data(load_raw(config), config)
     parts = {k: fill_short_gaps(v, sensors, max_fill) for k, v in parts.items()}
     scaler = fit_scaler(parts["train"], sensors)
+    windows = {k: make_windows(v, sensors, scaler, size) for k, v in parts.items()}
+    info = {"scaler": scaler, "sensors": sensors,
+            "window_size": size, "max_fill_minutes": max_fill}
+    return windows, info
+
+
+def main():
+    config = load_config()
+    windows, info = prepare(config)
 
     arrays = {}
-    for name, part in parts.items():
-        result = make_windows(part, sensors, scaler, size)
+    for name, result in windows.items():
         arrays.update({f"{key}_{name}": value for key, value in result.items()})
-        print(f"{name:5s} rows={len(part):6d} windows={len(result['X']):6d} "
+        print(f"{name:5s} windows={len(result['X']):6d} "
               f"clean={result['clean'].sum():6d} event_labels={result['y'].sum():4d} "
               f"shape={result['X'].shape[1:]}")
 
@@ -86,8 +94,7 @@ def main():
     info_path = ROOT / config["data"]["preprocessing_path"]
     info_path.parent.mkdir(parents=True, exist_ok=True)
     with open(info_path, "wb") as f:
-        pickle.dump({"scaler": scaler, "sensors": sensors,
-                     "window_size": size, "max_fill_minutes": max_fill}, f)
+        pickle.dump(info, f)
     print("Saved:", processed.name, "and", info_path.name)
 
 

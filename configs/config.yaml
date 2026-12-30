@@ -30,3 +30,27 @@ training:
   patience: 5
   seed: 42
   model_path: models/autoencoder.keras
+
+# One change from the baseline per run. candidate: false = diagnostic only.
+experiments:
+  ap_tie_tolerance: 0.001
+  runs:
+    - {name: baseline}
+    - {name: latent_4, model: {latent_dim: 4}}
+    - {name: latent_8, model: {latent_dim: 8}}
+    - {name: latent_32, model: {latent_dim: 32}}
+    - {name: layers_64_32, model: {hidden_units: [64, 32]}}
+    - {name: layers_256_128, model: {hidden_units: [256, 128]}}
+    - {name: one_layer_128, model: {hidden_units: [128]}}
+    - {name: noise_0.05, model: {noise_std: 0.05}}
+    - {name: noise_0.2, model: {noise_std: 0.2}}
+    - {name: lr_0.0003, training: {learning_rate: 0.0003}}
+    - {name: lr_0.003, training: {learning_rate: 0.003}}
+    - {name: batch_128, training: {batch_size: 128}}
+    - {name: batch_512, training: {batch_size: 512}}
+    - {name: window_15, preprocessing: {window_size: 15}}
+    - {name: window_60, preprocessing: {window_size: 60}}
+    - {name: with_tp, sensors: [Tp, Cl, pH, Redox, Leit, Trueb, Cl_2, Fm, Fm_2]}
+    - {name: no_noise_control, model: {noise_std: 0.0}, candidate: false}
+    - {name: baseline_seed_1, training: {seed: 1}, candidate: false}
+    - {name: baseline_seed_2, training: {seed: 2}, candidate: false}

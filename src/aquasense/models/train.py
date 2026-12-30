@@ -15,22 +15,12 @@ from aquasense.data.load_data import ROOT, load_config
 from aquasense.models.autoencoder import build_autoencoder
 
 
-def main():
-    config = load_config()
-    model_cfg, train_cfg = config["model"], config["training"]
+def fit_model(model_cfg, train_cfg, x_train, x_val, model_path):
+    """Build and train one autoencoder. Returns (model, losses, seconds)."""
     keras.utils.set_random_seed(train_cfg["seed"])
-
-    data = np.load(ROOT / config["data"]["processed_path"])
-    # Only windows without any event are used to train and to stop training.
-    x_train = data["X_train"][data["clean_train"]]
-    x_val = data["X_val"][data["clean_val"]]
-
     model = build_autoencoder(*x_train.shape[1:],
                               learning_rate=train_cfg["learning_rate"],
                               **model_cfg)
-    model.summary()
-
-    model_path = ROOT / train_cfg["model_path"]
     model_path.parent.mkdir(parents=True, exist_ok=True)
     callbacks = [
         keras.callbacks.EarlyStopping(patience=train_cfg["patience"],
@@ -44,6 +34,21 @@ def main():
                         batch_size=train_cfg["batch_size"],
                         callbacks=callbacks, verbose=2)
     duration = time.time() - start
+    losses = {k: [float(v) for v in history.history[k]] for k in ("loss", "val_loss")}
+    return model, losses, duration
+
+
+def main():
+    config = load_config()
+    data = np.load(ROOT / config["data"]["processed_path"])
+    # Only windows without any event are used to train and to stop training.
+    x_train = data["X_train"][data["clean_train"]]
+    x_val = data["X_val"][data["clean_val"]]
+
+    model_path = ROOT / config["training"]["model_path"]
+    model, losses, duration = fit_model(config["model"], config["training"],
+                                        x_train, x_val, model_path)
+    model.summary()
 
     losses = {k: [float(v) for v in history.history[k]] for k in ("loss", "val_loss")}
     (model_path.parent / "training_history.json").write_text(json.dumps(losses))
